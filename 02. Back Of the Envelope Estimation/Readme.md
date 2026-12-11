@@ -1,98 +1,95 @@
-# Chapter 2: Back-of-the-Envelope Estimation
+# অধ্যায় ২: Back-of-the-Envelope Estimation (দ্রুত আনুমানিক হিসাব)
 
-## Introduction
-Back-of-the-envelope estimation is a crucial skill in system design interviews. It involves making quick, rough calculations to assess system capacity or performance. According to Jeff Dean, Google Senior Fellow, these estimates help evaluate whether designs meet requirements through thought experiments and common performance benchmarks.
+## ভূমিকা
+Back-of-the-envelope estimation সিস্টেম ডিজাইন ইন্টারভিউয়ের একটি গুরুত্বপূর্ণ দক্ষতা। এতে দ্রুত ও মোটামুটি হিসাব করে সিস্টেমের ক্ষমতা (capacity) বা পারফরম্যান্স যাচাই করা হয়। Google-এর Senior Fellow জেফ ডিনের মতে, এই ধরনের আনুমানিক হিসাব থট এক্সপেরিমেন্ট ও প্রচলিত পারফরম্যান্স বেঞ্চমার্কের মাধ্যমে বোঝাতে সাহায্য করে যে কোনো ডিজাইন প্রয়োজন মেটাতে পারবে কি না।
 
-This chapter covers key concepts, methodologies, and examples to build proficiency in scalability and estimation.
+এই অধ্যায়ে স্কেলেবিলিটি ও এস্টিমেশনে দক্ষ হওয়ার জন্য মূল ধারণা, পদ্ধতি ও উদাহরণ আলোচনা করা হয়েছে।
 
 ---
 
-## Section 1: Key Concepts
+## সেকশন ১: মূল ধারণা
 
-### Power of Two
-Understanding data volume in terms of powers of two is fundamental:
+### Power of Two (২-এর ঘাত)
+ডেটার পরিমাণ ২-এর ঘাতের হিসাবে বোঝা একটি মৌলিক বিষয়:
 
 <img src="./images/power-of-two.png" alt="power-of-two" width="500" />
 
-This knowledge helps in performing accurate storage and bandwidth calculations.
+এই জ্ঞান স্টোরেজ ও ব্যান্ডউইথের সঠিক হিসাব করতে সাহায্য করে।
 
 ---
 
-### Latency Numbers Every Programmer Should Know
-Latency numbers represent the time taken for various operations in computing systems. These provide insights into relative performance:
+### প্রতিটি প্রোগ্রামারের জানা উচিত এমন Latency সংখ্যা
+Latency সংখ্যা বোঝায় কম্পিউটিং সিস্টেমে বিভিন্ন কাজ করতে কত সময় লাগে। এগুলো থেকে আপেক্ষিক পারফরম্যান্সের ধারণা পাওয়া যায়:
 
-| Operation                | Latency (2020) |
+| অপারেশন                  | Latency (২০২০) |
 |--------------------------|----------------|
 | L1 Cache Access          | 0.5 ns         |
 | L2 Cache Access          | 7 ns           |
 | Main Memory Access       | 100 ns         |
 | SSD Random Read          | 150 µs         |
 | HDD Random Seek          | 10 ms          |
-| Round-Trip in Data Center| 500 µs         |
-| Inter-Region Data Center | 150 ms         |
+| ডেটা সেন্টারের ভেতরে Round-Trip | 500 µs  |
+| এক অঞ্চল থেকে অন্য অঞ্চলের ডেটা সেন্টার | 150 ms |
 
-**Key Insights:**
-- Memory is fast, disk is slow.
-- Avoid disk seeks whenever possible.
-- Compress data before transmitting over the internet to save bandwidth.
-
-
----
-
-### Availability Numbers
-High availability (HA) ensures minimal downtime. Availability is expressed in **nines**:
-- **99% (Two Nines):** ~3.65 days/year of downtime
-- **99.9% (Three Nines):** ~8.8 hours/year of downtime
-- **99.99% (Four Nines):** ~52 minutes/year of downtime
-- **99.999% (Five Nines):** ~5.3 minutes/year of downtime
-- **99.9999% (Six Nines):** ~31.56 seconds/year of downtime
-
-
-Cloud providers like Amazon, Google, and Microsoft aim for SLAs (Service Level Agreements) of **99.9% or higher**.
+**মূল শিক্ষা:**
+- মেমোরি দ্রুত, ডিস্ক ধীর।
+- যতটা সম্ভব ডিস্ক seek এড়িয়ে চলুন।
+- ইন্টারনেটে পাঠানোর আগে ডেটা কমপ্রেস করুন, এতে ব্যান্ডউইথ বাঁচে।
 
 ---
 
-## Section 2: Example Estimation - Twitter QPS and Storage Requirements
+### Availability সংখ্যা
+High availability (HA) মানে ডাউনটাইম যতটা সম্ভব কম রাখা। Availability প্রকাশ করা হয় **নাইন (nines)** দিয়ে:
+- **৯৯% (দুই নাইন):** বছরে প্রায় ৩.৬৫ দিন ডাউনটাইম
+- **৯৯.৯% (তিন নাইন):** বছরে প্রায় ৮.৮ ঘণ্টা ডাউনটাইম
+- **৯৯.৯৯% (চার নাইন):** বছরে প্রায় ৫২ মিনিট ডাউনটাইম
+- **৯৯.৯৯৯% (পাঁচ নাইন):** বছরে প্রায় ৫.৩ মিনিট ডাউনটাইম
+- **৯৯.৯৯৯৯% (ছয় নাইন):** বছরে প্রায় ৩১.৫৬ সেকেন্ড ডাউনটাইম
 
-### Assumptions
-- **300 million monthly active users (MAU).**
-- **50% daily active users (DAU).**
-- **Average tweets/user/day:** 2.
-- **10% of tweets contain media.**
-- **Data retention:** 5 years.
+Amazon, Google ও Microsoft-এর মতো ক্লাউড প্রোভাইডাররা সাধারণত **৯৯.৯% বা তার বেশি** SLA (Service Level Agreement) লক্ষ্য রাখে।
 
-### Estimations
+---
+
+## সেকশন ২: উদাহরণ — Twitter-এর QPS ও স্টোরেজ হিসাব
+
+### ধরে নেওয়া তথ্য (Assumptions)
+- **৩০ কোটি মাসিক সক্রিয় ইউজার (MAU)।**
+- **৫০% দৈনিক সক্রিয় ইউজার (DAU)।**
+- **প্রতি ইউজারের গড় টুইট/দিন:** ২টি।
+- **১০% টুইটে মিডিয়া থাকে।**
+- **ডেটা সংরক্ষণের মেয়াদ:** ৫ বছর।
+
+### হিসাব
 1. **Query Per Second (QPS):**
-   - DAU = \( 300M x 50\% = 150M \)
-   - Tweets QPS = \( 150M x 2 tweets / 24 hour / 3600 seconds = ~3500 )
-   - Peak QPS = \( 2 x 3500 = ~7000 \)
+   - DAU = ৩০ কোটি × ৫০% = **১৫ কোটি**
+   - টুইট QPS = ১৫ কোটি × ২ টুইট ÷ ২৪ ঘণ্টা ÷ ৩৬০০ সেকেন্ড = **প্রায় ৩,৫০০**
+   - Peak QPS = ২ × ৩,৫০০ = **প্রায় ৭,০০০**
 
-2. **Media Storage:**
-   - **Tweet Size Components:**
-     - `tweet_id`: 64 bytes
-     - `text`: 140 bytes
-     - `media`: 1 MB
-   - **Daily Media Storage:** \( 150M x 2 x 10\% x 1MB = 30TB per day \)
-   - **5-Year Storage:** \( 30TB x 365 x 5 = ~55PB \)
+2. **মিডিয়া স্টোরেজ:**
+   - **একটি টুইটের উপাদানের আকার:**
+     - `tweet_id`: ৬৪ বাইট
+     - `text`: ১৪০ বাইট
+     - `media`: ১ MB
+   - **দৈনিক মিডিয়া স্টোরেজ:** ১৫ কোটি × ২ × ১০% × ১ MB = **প্রতিদিন ৩০ TB**
+   - **৫ বছরের স্টোরেজ:** ৩০ TB × ৩৬৫ × ৫ = **প্রায় ৫৫ PB**
 
 ---
 
-## Section 3: Tips for Effective Estimation
+## সেকশন ৩: ভালোভাবে এস্টিমেশন করার টিপস
 
-### 1. Rounding and Approximation
-Precision is not critical; focus on the process. Simplify complex calculations using round numbers. For example:
-- \( 99987 / 9.1 \) can be approximated as \( 100,000 / 10 = 10,000 \).
+### ১. Rounding ও Approximation (গোল করা ও আনুমানিক ধরা)
+নিখুঁত হওয়া জরুরি নয়; প্রক্রিয়াটাই আসল। জটিল হিসাবকে গোল সংখ্যা দিয়ে সহজ করুন। যেমন:
+- ৯৯,৯৮৭ ÷ ৯.১ কে আনুমানিক ধরা যায় ১,০০,০০০ ÷ ১০ = ১০,০০০।
 
-### 2. Write Down Assumptions
-Document assumptions clearly for future reference.
+### ২. ধরে নেওয়া তথ্য লিখে রাখুন
+ভবিষ্যতে দেখার জন্য আপনার assumptions স্পষ্টভাবে লিখে রাখুন।
 
-### 3. Label Units
-Avoid ambiguity by labeling units (e.g., `5 MB` instead of `5`).
+### ৩. এককের (Unit) নাম লিখুন
+অস্পষ্টতা এড়াতে এককসহ লিখুন (যেমন শুধু `5` না লিখে `5 MB` লিখুন)।
 
-### 4. Common Estimation Scenarios
-- **QPS (Queries Per Second):** Measure traffic intensity.
-- **Peak QPS:** Account for traffic spikes.
-- **Storage Requirements:** Estimate total data needs.
-- **Cache Requirements:** Evaluate memory requirements for caching.
-- **Number of Servers:** Calculate hardware needs based on workload.
-
+### ৪. প্রচলিত এস্টিমেশন পরিস্থিতি
+- **QPS (Queries Per Second):** ট্রাফিকের তীব্রতা মাপে।
+- **Peak QPS:** ট্রাফিকের হঠাৎ বৃদ্ধি হিসাবে ধরে।
+- **স্টোরেজের প্রয়োজন:** মোট কত ডেটা লাগবে তার আন্দাজ।
+- **ক্যাশের প্রয়োজন:** ক্যাশিংয়ের জন্য কত মেমোরি লাগবে তার হিসাব।
+- **সার্ভারের সংখ্যা:** কাজের চাপ অনুযায়ী কত হার্ডওয়্যার লাগবে তার হিসাব।
