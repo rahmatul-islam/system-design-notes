@@ -1,150 +1,141 @@
-# Chapter 1: Scale from Zero to Millions of Users
+# অধ্যায় ১: শূন্য থেকে লক্ষ লক্ষ ইউজার পর্যন্ত স্কেল করা
 
-## Introduction
-Scaling a system to support millions of users is a complex, iterative journey requiring refinement and optimization. This chapter outlines how to begin with a single server setup and scale the architecture step by step to handle millions of users.
+## ভূমিকা
+লক্ষ লক্ষ ইউজার সামলানোর মতো সিস্টেম তৈরি করা একটি জটিল ও ধাপে ধাপে উন্নতির যাত্রা, যেখানে বারবার পরিমার্জন ও অপটিমাইজেশন লাগে। এই অধ্যায়ে দেখানো হয়েছে কীভাবে একটি মাত্র সার্ভার দিয়ে শুরু করে ধাপে ধাপে আর্কিটেকচারকে লক্ষ লক্ষ ইউজার সামলানোর উপযোগী করা যায়।
 
 ---
 
-## Section 1: Single Server Setup
-Initially, all components (web app, database, cache) run on a single server. 
+## সেকশন ১: একটি মাত্র সার্ভার
+শুরুতে সব কম্পোনেন্ট (ওয়েব অ্যাপ, ডাটাবেস, ক্যাশ) একটাই সার্ভারে চলে।
 
 <div style="margin-left:3rem">
    <img src="./images/single-server.png" width="400" />
 </div>
 
-### Request Flow
-1. Users access the application via domain names (e.g., `api.mysite.com`), resolved to IP addresses using DNS.
-2. IP address of the web-server is returned to the browser or mobile app.
-3. HTTP requests are sent to the web server, which returns HTML or JSON responses.
+### রিকোয়েস্টের প্রবাহ
+1. ইউজাররা ডোমেইন নাম (যেমন `api.mysite.com`) দিয়ে অ্যাপ্লিকেশনে ঢোকে, যা DNS-এর মাধ্যমে IP অ্যাড্রেসে রূপান্তরিত হয়।
+2. ওয়েব সার্ভারের IP অ্যাড্রেস ব্রাউজার বা মোবাইল অ্যাপের কাছে ফেরত আসে।
+3. HTTP রিকোয়েস্ট ওয়েব সার্ভারে যায়, আর সার্ভার HTML বা JSON রেসপন্স ফেরত দেয়।
 
-### Traffic Sources
-1. **Web Applications:** Use server-side languages (e.g., Python, Java) for business logic and client-side languages (e.g., JavaScript, HTML) for presentation.
-2. **Mobile Applications:** Communicate with the web server using HTTP and JSON for lightweight data exchange.
+### ট্রাফিকের উৎস
+1. **ওয়েব অ্যাপ্লিকেশন:** বিজনেস লজিকের জন্য সার্ভার-সাইড ভাষা (যেমন Python, Java) এবং উপস্থাপনার জন্য ক্লায়েন্ট-সাইড ভাষা (যেমন JavaScript, HTML) ব্যবহার করে।
+2. **মোবাইল অ্যাপ্লিকেশন:** হালকা ডেটা আদান-প্রদানের জন্য HTTP ও JSON ব্যবহার করে ওয়েব সার্ভারের সাথে যোগাযোগ করে।
 
 ---
 
-## Section 2: Database Separation
-As the user base grows, the database is moved to a dedicated server to allow independent scaling of web and database tiers.
+## সেকশন ২: ডাটাবেস আলাদা করা
+ইউজার বাড়লে ডাটাবেসকে আলাদা সার্ভারে সরানো হয়, যাতে ওয়েব টিয়ার ও ডাটাবেস টিয়ার স্বাধীনভাবে স্কেল করা যায়।
 
 <div style="margin-left:3rem">
    <img src="./images/database.png" width="400" />
 </div>
 
-### Database Choices
+### ডাটাবেসের পছন্দ
 
-1. **Relational Databases (SQL):** Structured data stored in tables. Examples: MySQL, PostgreSQL.
-2. **Non-Relational Databases (NoSQL):** Suitable for unstructured data or low-latency requirements. Categories include:
+1. **রিলেশনাল ডাটাবেস (SQL):** কাঠামোবদ্ধ ডেটা টেবিলে রাখা হয়। উদাহরণ: MySQL, PostgreSQL।
+2. **নন-রিলেশনাল ডাটাবেস (NoSQL):** অগোছালো (unstructured) ডেটা বা খুব কম latency-র প্রয়োজনে উপযুক্ত। এর ধরনগুলো:
    - Key-Value Stores
    - Graph Databases
    - Column Stores
    - Document Stores
 
-- Non-relational databases might be the right choice if:
-   - application requires super-low latency.
-   - data is unstructured, or  there is no relational data.
-   - only need to serialize and deserialize data (JSON, XML, YAML, etc.).
-   - need to store a massive amount of data.
+- নন-রিলেশনাল ডাটাবেস সঠিক পছন্দ হতে পারে যদি:
+   - অ্যাপ্লিকেশনে অতি-কম latency দরকার হয়।
+   - ডেটা unstructured হয়, অথবা রিলেশনাল ডেটা না থাকে।
+   - শুধু ডেটা serialize ও deserialize করতে হয় (JSON, XML, YAML ইত্যাদি)।
+   - বিশাল পরিমাণ ডেটা সংরক্ষণ করতে হয়।
 
 ---
 
-## Section 3: Vertical vs Horizontal Scaling
-### Vertical Scaling
-- Adds more resources (CPU, RAM) to existing servers.
-- Limited by hardware constraints and lacks redundancy.
+## সেকশন ৩: ভার্টিক্যাল বনাম হরাইজন্টাল স্কেলিং
+### ভার্টিক্যাল স্কেলিং
+- বিদ্যমান সার্ভারে আরও রিসোর্স (CPU, RAM) যোগ করা।
+- হার্ডওয়্যারের সীমাবদ্ধতা আছে এবং redundancy নেই।
 
-### Horizontal Scaling
-- Adds more servers to the pool, making it more suitable for large-scale systems.
-- A load balancer is used to handle the request routing between the servers.
+### হরাইজন্টাল স্কেলিং
+- পুলে আরও সার্ভার যোগ করা, যা বড় আকারের সিস্টেমের জন্য বেশি উপযুক্ত।
+- সার্ভারগুলোর মধ্যে রিকোয়েস্ট ভাগ করে দিতে লোড ব্যালেন্সার ব্যবহার করা হয়।
+
 ---
 
-## Section 4: Load Balancer
+## সেকশন ৪: লোড ব্যালেন্সার
 
 <div style="margin-left:3rem">
    <img src="./images/load-balancer.png" width="400" />
 </div>
 
-A **load balancer** distributes traffic among multiple servers. Benefits include:
-1. Redundancy: If a server goes offline, traffic is rerouted.
-   -  If server 1 goes offline, all the traffic will be routed to server 2.
-2. Scalability: Easily add servers to handle traffic spikes.
-   -  If the website traffic grows rapidly, subsequent servers can be added to handle the additional traffic.
+**লোড ব্যালেন্সার** একাধিক সার্ভারের মধ্যে ট্রাফিক ভাগ করে দেয়। সুবিধাগুলো:
+1. Redundancy: কোনো সার্ভার অফলাইন হয়ে গেলে ট্রাফিক অন্য সার্ভারে চলে যায়।
+   - সার্ভার ১ অফলাইন হলে সব ট্রাফিক সার্ভার ২-তে যাবে।
+2. Scalability: ট্রাফিক হঠাৎ বাড়লে সহজেই সার্ভার যোগ করা যায়।
+   - ওয়েবসাইটের ট্রাফিক দ্রুত বাড়লে বাড়তি ট্রাফিক সামলাতে পরপর আরও সার্ভার যোগ করা যায়।
 
 ---
 
-## Section 5: Database Replication
+## সেকশন ৫: ডাটাবেস রেপ্লিকেশন
 
 <div style="margin-left:3rem">
    <img src="./images/database-replication.png" width="400" />
 </div>
 
-### Master-Slave Model
-- **Master Database:** Handles write operations.
-   - All the data-modifying commands like insert, delete, or update must be sent to the master database.
-- **Slave Databases:** Handle read operations, improving performance and reliability.
-   - Since the ratio of reads to writes is higher in most applications; thus, the number of slave
-databases in a system is usually larger than the number of master databases.
+### মাস্টার-স্লেভ মডেল
+- **মাস্টার ডাটাবেস:** write অপারেশন সামলায়।
+   - insert, delete, update-এর মতো ডেটা পরিবর্তনের সব কমান্ড মাস্টার ডাটাবেসে পাঠাতে হয়।
+- **স্লেভ ডাটাবেস:** read অপারেশন সামলায়, ফলে পারফরম্যান্স ও নির্ভরযোগ্যতা বাড়ে।
+   - বেশিরভাগ অ্যাপ্লিকেশনে write-এর তুলনায় read-এর অনুপাত বেশি; তাই সিস্টেমে স্লেভ ডাটাবেসের সংখ্যা সাধারণত মাস্টারের চেয়ে বেশি থাকে।
 
-### Benefits
-1. Improved performance through parallel read operations.
-2. High availability and data reliability through redundancy.
+### সুবিধা
+1. সমান্তরালে read করা যায় বলে পারফরম্যান্স ভালো হয়।
+2. redundancy-র কারণে high availability ও ডেটার নির্ভরযোগ্যতা পাওয়া যায়।
 
-
-### Failure Handling
-- If only one slave database is available and it goes offline, read operations will be directed
-to the master database temporarily.
-- In case multiple slave databases are available, read operations are
-redirected to other healthy slave databases and a new server will replace the old one. 
--  If the master database goes offline, a slave database will be promoted to be the new
-master.
-- In production system the chosen slave database might not be up to date, hence data needs to be updated by running data
-recovery scripts (methods like multi-masters and circular replication could help).
+### ব্যর্থতা (Failure) সামলানো
+- যদি মাত্র একটি স্লেভ ডাটাবেস থাকে এবং সেটি অফলাইন হয়ে যায়, তাহলে read অপারেশন সাময়িকভাবে মাস্টার ডাটাবেসে যাবে।
+- একাধিক স্লেভ থাকলে read অপারেশন অন্য সুস্থ স্লেভগুলোতে চলে যাবে এবং পুরোনো সার্ভারের জায়গায় একটি নতুন সার্ভার বসানো হবে।
+- মাস্টার ডাটাবেস অফলাইন হলে একটি স্লেভকে নতুন মাস্টার হিসেবে প্রমোট করা হবে।
+- প্রোডাকশন সিস্টেমে নির্বাচিত স্লেভের ডেটা সর্বশেষ নাও থাকতে পারে, তাই data recovery স্ক্রিপ্ট চালিয়ে ডেটা আপডেট করতে হয় (multi-masters ও circular replication-এর মতো পদ্ধতি সাহায্য করতে পারে)।
 
 ---
 
-## Section 6: Caching
-A **cache** stores frequently accessed data in memory to reduce database load. The cache tier is a temporary data store layer, much faster than the database. 
+## সেকশন ৬: ক্যাশিং
+**ক্যাশ** বারবার ব্যবহৃত ডেটা মেমোরিতে রাখে, ফলে ডাটাবেসের উপর চাপ কমে। ক্যাশ টিয়ার একটি অস্থায়ী ডেটা স্টোর স্তর, যা ডাটাবেসের চেয়ে অনেক দ্রুত।
 
 <div style="margin-left:3rem">
    <img src="./images/cache.png" width="500" />
 </div>
 
-### Caching considerations
-1. **Use case**: Consider using cache when data is read frequently but modified infrequently.
-2. **Expiration Policies:** Once cached data is expired, it is removed from the cache. When there is no expiration policy, cached
-data will be stored in the memory permanently.
-3. **Consistency:** This means keeping the data store and the cache in sync. Inconsistency
-can happen because data-modifying operations on the data store and cache are not in a single transaction. 
-4. **Mitigating failures**: A single cache server represents a potential single point of failure, multiple
-cache servers across different data centers are recommended to avoid SPOF.
-5. **Eviction Policies:**: Once the cache is full, items need to be evicted to free up memory. LRU is the most popular cache eviction policy.
+### ক্যাশিংয়ের বিবেচ্য বিষয়
+1. **ব্যবহারের ক্ষেত্র:** ডেটা ঘন ঘন পড়া হয় কিন্তু কদাচিৎ পরিবর্তিত হয়, এমন ক্ষেত্রে ক্যাশ ব্যবহার করুন।
+2. **মেয়াদ উত্তীর্ণের নীতি (Expiration):** ক্যাশের ডেটার মেয়াদ শেষ হলে সেটি ক্যাশ থেকে সরিয়ে ফেলা হয়। কোনো expiration নীতি না থাকলে ক্যাশের ডেটা মেমোরিতে স্থায়ীভাবে থেকে যায়।
+3. **সামঞ্জস্য (Consistency):** মানে ডেটা স্টোর ও ক্যাশকে একই অবস্থায় রাখা। অসামঞ্জস্য হতে পারে কারণ ডেটা স্টোর ও ক্যাশে ডেটা পরিবর্তনের কাজ একটি একক ট্রানজ্যাকশনে হয় না।
+4. **ব্যর্থতা কমানো:** একটিমাত্র ক্যাশ সার্ভার হলো সম্ভাব্য single point of failure (SPOF)। এটি এড়াতে বিভিন্ন ডেটা সেন্টারে একাধিক ক্যাশ সার্ভার রাখার পরামর্শ দেওয়া হয়।
+5. **সরিয়ে ফেলার নীতি (Eviction):** ক্যাশ ভরে গেলে জায়গা খালি করতে কিছু আইটেম সরাতে হয়। LRU সবচেয়ে জনপ্রিয় eviction নীতি।
 
 ---
 
-## Section 7: Content Delivery Network (CDN)
-A **CDN** improves load times by caching static content (images, CSS, JavaScript) on geographically distributed servers.
+## সেকশন ৭: কনটেন্ট ডেলিভারি নেটওয়ার্ক (CDN)
+**CDN** ভৌগোলিকভাবে ছড়ানো সার্ভারে স্ট্যাটিক কনটেন্ট (ছবি, CSS, JavaScript) ক্যাশ করে রাখে, ফলে লোড হওয়ার সময় কমে।
 
 <div style="margin-left:3rem">
    <img src="./images/cdn.png" width="400" />
 </div>
 
-### Workflow
-1. User requests content from the nearest CDN server.
-2. If unavailable, content is fetched from the origin server and cached.
+### কাজের ধাপ
+1. ইউজার সবচেয়ে কাছের CDN সার্ভার থেকে কনটেন্ট চায়।
+2. সেখানে না থাকলে অরিজিন সার্ভার থেকে কনটেন্ট এনে ক্যাশ করা হয়।
 
 
-### CDN considerations
-1. **Cost:** CDNs are run by third-party providers which charge for data transfers in and out of the CDN.
-2. **Cache Expiry:** The cache expiry time should neither be too long nor too short.
-3. **CDN fallback:** If there is a temporary CDN outage, clients should be able to detect the problem
-and request resources from the origin.
-4. **Invalidating files:** If files are updated the cache should be invalidated to point to the updated files.
+### CDN-এর বিবেচ্য বিষয়
+1. **খরচ:** CDN চালায় তৃতীয় পক্ষের প্রতিষ্ঠান, যারা CDN-এ ডেটা ঢোকা ও বের হওয়ার জন্য চার্জ নেয়।
+2. **ক্যাশের মেয়াদ:** মেয়াদ খুব বেশিও না, খুব কমও না হওয়া উচিত।
+3. **CDN fallback:** CDN সাময়িকভাবে বন্ধ থাকলে ক্লায়েন্ট যেন সমস্যাটি বুঝতে পারে এবং অরিজিন থেকে রিসোর্স চাইতে পারে।
+4. **ফাইল invalidate করা:** ফাইল আপডেট হলে ক্যাশ invalidate করতে হবে, যাতে আপডেট করা ফাইলের দিকেই নির্দেশ করে।
 
 ---
 
-## Section 8: Stateless Web Tier
-By moving session data to a shared datastore, web servers become stateless. This allows:
-1. Easier horizontal scaling.
-2. Auto-scaling based on traffic.
+## সেকশন ৮: Stateless ওয়েব টিয়ার
+সেশন ডেটা একটি শেয়ার্ড ডেটাস্টোরে সরিয়ে নিলে ওয়েব সার্ভার stateless হয়ে যায়। এতে:
+1. হরাইজন্টাল স্কেলিং সহজ হয়।
+2. ট্রাফিক অনুযায়ী অটো-স্কেলিং করা যায়।
 
 <div style="margin-left:3rem">
    <img src="./images/stateless.png" width="400" />
@@ -152,88 +143,86 @@ By moving session data to a shared datastore, web servers become stateless. This
 
 ---
 
-## Section 9: Multi-Data Center Setup
-Deploying across multiple data centers improves availability and reduces latency. Strategies include:
+## সেকশন ৯: মাল্টি-ডেটা সেন্টার সেটআপ
+একাধিক ডেটা সেন্টারে ডিপ্লয় করলে availability বাড়ে এবং latency কমে। কৌশলগুলো:
 
 <div style="margin-left:3rem">
    <img src="./images/data-center.png" width="400" />
 </div>
 
-1. **GeoDNS Routing:** Direct users to the nearest data center.
-2. **Data Replication:** Synchronize data across centers to prevent inconsistencies.
+1. **GeoDNS রাউটিং:** ইউজারকে সবচেয়ে কাছের ডেটা সেন্টারে পাঠানো।
+2. **ডেটা রেপ্লিকেশন:** অসামঞ্জস্য এড়াতে ডেটা সেন্টারগুলোর মধ্যে ডেটা সিঙ্ক্রোনাইজ করা।
 
-### Key considerations
-- **Traffic redirection:** Effective tools are needed to direct traffic to the correct data center.
-- **Data synchronization:** A common strategy is to replicate data across multiple data centers. 
-- **Test and deployment:**  Automated deployment tools are vital to keep services consistent through all the data centers.
+### মূল বিবেচ্য বিষয়
+- **ট্রাফিক redirect:** ট্রাফিককে সঠিক ডেটা সেন্টারে পাঠানোর জন্য কার্যকর টুল দরকার।
+- **ডেটা সিঙ্ক্রোনাইজেশন:** প্রচলিত কৌশল হলো একাধিক ডেটা সেন্টারে ডেটা রেপ্লিকেট করা।
+- **টেস্ট ও ডিপ্লয়মেন্ট:** সব ডেটা সেন্টারে সার্ভিস সামঞ্জস্যপূর্ণ রাখতে অটোমেটেড ডিপ্লয়মেন্ট টুল অপরিহার্য।
 
 ---
 
-## Section 10: Message Queue
-A **message queue** is a durable component, stored in memory, that supports asynchronous
-communication. It serves as a buffer and distributes asynchronous requests.
+## সেকশন ১০: মেসেজ কিউ
+**মেসেজ কিউ** একটি টেকসই (durable) কম্পোনেন্ট, যা মেমোরিতে থাকে এবং asynchronous যোগাযোগ সমর্থন করে। এটি বাফার হিসেবে কাজ করে এবং asynchronous রিকোয়েস্ট বণ্টন করে।
 
 <div style="margin-left:3rem">
    <img src="./images//message-queue.png" width="500" />
 </div>
 
-- Input services, called producers/publishers, create messages, and publish them to a message queue.
-- Other services called consumers/subscribers, connect to the queue, and perform actions defined by the messages.
+- ইনপুট সার্ভিসগুলো, যাদের producer/publisher বলা হয়, মেসেজ তৈরি করে মেসেজ কিউতে পাবলিশ করে।
+- অন্য সার্ভিসগুলো, যাদের consumer/subscriber বলা হয়, কিউতে সংযুক্ত হয় এবং মেসেজে নির্ধারিত কাজগুলো সম্পন্ন করে।
 
 ---
 
-## Section 11: Logging, Metrics, and Automation
+## সেকশন ১১: লগিং, মেট্রিক্স ও অটোমেশন
 
 <div style="margin-left:3rem">
    <img src="./images/logging.png" width="400" />
 </div>
 
-### Importance
-1. **Logging:** Tracks errors and system health.
-2. **Metrics:** Provides insights into performance and user activity.
-3. **Automation:** Streamlines testing, deployment, and scaling.
+### গুরুত্ব
+1. **লগিং:** এরর ও সিস্টেমের স্বাস্থ্য ট্র্যাক করে।
+2. **মেট্রিক্স:** পারফরম্যান্স ও ইউজারের কার্যকলাপ সম্পর্কে অন্তর্দৃষ্টি দেয়।
+3. **অটোমেশন:** টেস্টিং, ডিপ্লয়মেন্ট ও স্কেলিং সহজ ও দ্রুত করে।
 
 ---
 
-## Section 12: Database Scaling
-### Vertical Scaling
-- Adds hardware resources but has physical and cost limitations.
-- Has multiple drawbacks:
-   -  Greater risk of single point of failures.
-   -  Overall cost of vertical scaling is high
+## সেকশন ১২: ডাটাবেস স্কেলিং
+### ভার্টিক্যাল স্কেলিং
+- হার্ডওয়্যার রিসোর্স বাড়ানো হয়, কিন্তু ভৌত ও খরচের সীমাবদ্ধতা আছে।
+- একাধিক অসুবিধা:
+   - single point of failure-এর ঝুঁকি বেশি।
+   - ভার্টিক্যাল স্কেলিংয়ের মোট খরচ বেশি।
 
-### Horizontal Scaling (Sharding)
+### হরাইজন্টাল স্কেলিং (Sharding)
 
 <div style="margin-left:3rem">
    <img src="./images/horizontal-scaling.png" width="400" />
 </div>
 
-- Divides data across multiple shards using keys (e.g., `user_id`).
-   - Sharding separates large databases into smaller, more easily managed parts called shards.
-   - Each shard shares the same schema, though the actual data on each shard is unique to the shard.
--  Sharding key is critical when implementing a sharding strategy. When choosing a sharding key it is important to choose a key that can evenly distribute data.
+- কী (key) ব্যবহার করে (যেমন `user_id`) ডেটা একাধিক শার্ডে ভাগ করা হয়।
+   - Sharding বড় ডাটাবেসকে ছোট, সহজে পরিচালনাযোগ্য অংশে ভাগ করে, যাদের শার্ড বলা হয়।
+   - প্রতিটি শার্ডের স্কিমা একই, তবে প্রতিটি শার্ডের আসল ডেটা আলাদা।
+-  Sharding কৌশল বাস্তবায়নে sharding key অত্যন্ত গুরুত্বপূর্ণ। key বাছাইয়ের সময় এমন key নিতে হবে যা ডেটা সমানভাবে ছড়িয়ে দিতে পারে।
 
-#### Challenges 
-1. **Resharding data:** Resharding data is needed when:
-   - Single shard could no longer hold more data due to rapid growth. 
-   - Certain shards might experience shard exhaustion faster than others due to uneven data distribution.
-   - Consistent Hashing is used to overcome these problems
+#### চ্যালেঞ্জ
+1. **ডেটা রিশার্ডিং:** রিশার্ডিং দরকার হয় যখন:
+   - ডেটা দ্রুত বাড়ার কারণে একটি শার্ড আর বেশি ডেটা ধরে রাখতে পারে না।
+   - ডেটা অসমভাবে বণ্টিত হওয়ায় কিছু শার্ড অন্যদের আগেই ভরে যায় (shard exhaustion)।
+   - এসব সমস্যা কাটাতে Consistent Hashing ব্যবহার করা হয়।
 
-2. **Celebrity problem:**  Excessive access to a specific shard could cause server overload.
-   - To solve this problem, we may need to allocate a shard for each celebrity.
+2. **সেলিব্রিটি সমস্যা:** কোনো নির্দিষ্ট শার্ডে অতিরিক্ত অ্যাক্সেস হলে সার্ভার ওভারলোড হতে পারে।
+   - এর সমাধানে প্রতিটি সেলিব্রিটির জন্য আলাদা শার্ড বরাদ্দ করা লাগতে পারে।
 
-3. **Join and de-normalization:** Once a database has been sharded across multiple servers, it is hard to perform join operations across database shards.
-   -  A common workaround is to de-normalize the database so that queries can be performed in a single table.
+3. **Join ও de-normalization:** ডাটাবেস একাধিক সার্ভারে শার্ড হয়ে গেলে শার্ডগুলোর মধ্যে join অপারেশন চালানো কঠিন।
+   -  প্রচলিত সমাধান হলো ডাটাবেস de-normalize করা, যাতে কোয়েরি একটিমাত্র টেবিলেই চালানো যায়।
 
 ---
 
-## Conclusion
-### Key Takeaways
-1. Keep the web tier stateless.
-2. Build redundancy at every tier.
-3. Use caching and CDNs to optimize performance.
-4. Scale the data tier with sharding.
-5. Decouple components for flexibility.
+## উপসংহার
+### মূল শিক্ষা
+1. ওয়েব টিয়ার stateless রাখুন।
+2. প্রতিটি টিয়ারে redundancy তৈরি করুন।
+3. পারফরম্যান্স অপটিমাইজ করতে ক্যাশ ও CDN ব্যবহার করুন।
+4. ডেটা টিয়ারকে sharding দিয়ে স্কেল করুন।
+5. নমনীয়তার জন্য কম্পোনেন্টগুলোকে আলাদা (decouple) রাখুন।
 
-This chapter provides a solid foundation for building scalable systems that can handle millions of users.
-
+এই অধ্যায় এমন স্কেলেবল সিস্টেম তৈরির একটি শক্ত ভিত্তি দেয়, যা লক্ষ লক্ষ ইউজার সামলাতে পারে।
